@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Lista de Tareas</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #ffffff);
+      display: flex;
+      justify-content: center;
+      padding: 50px;
+      margin: 0;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      color: #00796b;
+      margin-bottom: 25px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: calc(100% - 22px);
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      transition: border 0.3s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #26a69a;
+      outline: none;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background-color: #26a69a;
+      color: white;
+      cursor: pointer;
+      flex: 1;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #00796b;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background-color: #f5f5f5;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s ease;
+      cursor: pointer;
+    }
+
+    li:hover {
+      background-color: #e0f2f1;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .button-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lista de Tareas</h1>
+
+    <input type="text" id="taskInput" placeholder="Escribe una nueva tarea..." />
+    
+    <div class="button-group">
+      <button onclick="addTask()">Agregar</button>
+      <button onclick="sortTasks()">Ordenar A-Z</button>
+    </div>
+
+    <input type="text" id="searchInput" placeholder="Buscar tareas..." oninput="filterTasks()" />
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+
+    function addTask() {
+      const value = taskInput.value.trim();
+      if (value) {
+        const li = document.createElement("li");
+        li.textContent = value;
+
+        li.ondblclick = () => {
+          const nuevoTexto = prompt("Editar tarea:", li.textContent);
+          if (nuevoTexto !== null) li.textContent = nuevoTexto;
+        };
+
+        taskList.appendChild(li);
+        taskInput.value = "";
+        filterTasks(); // re-aplica filtro si está escribiendo
+      }
+    }
+
+    function sortTasks() {
+      const items = Array.from(taskList.children);
+      items.sort((a, b) => a.textContent.localeCompare(b.textContent));
+      items.forEach(item => taskList.appendChild(item));
+    }
+
+    function filterTasks() {
+      const filter = document.getElementById("searchInput").value.toLowerCase();
+      Array.from(taskList.children).forEach(li => {
+        const visible = li.textContent.toLowerCase().includes(filter);
+        li.classList.toggle("hidden", !visible);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Trivia Interactiva con Puntuación</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #ffffff);
+      margin: 0;
+      padding: 50px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      color: #00796b;
+      margin-bottom: 25px;
+    }
+
+    .question {
+      font-size: 1.2em;
+      margin-bottom: 20px;
+      color: #004d40;
+    }
+
+    .option {
+      background: #f5f5f5;
+      border-radius: 8px;
+      margin: 8px 0;
+      padding: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+      border: 2px solid transparent;
+    }
+
+    .option:hover {
+      background: #e0f2f1;
+    }
+
+    .correct {
+      background-color: #c8e6c9 !important;
+      border-color: #388e3c !important;
+      cursor: default;
+    }
+
+    .incorrect {
+      background-color: #ffcdd2 !important;
+      border-color: #d32f2f !important;
+      cursor: default;
+    }
+
+    #feedback {
+      margin: 15px 0;
+      font-weight: bold;
+    }
+
+    #scoreBoard {
+      margin-top: 30px;
+      font-size: 1.1em;
+      color: #00796b;
+    }
+
+    button {
+      background-color: #26a69a;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      font-size: 1em;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #00796b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Trivia Interactiva</h1>
+
+    <div id="quizBox">
+      <div class="question" id="questionText"></div>
+      <div id="optionsContainer"></div>
+      <div id="feedback"></div>
+      <div>Tiempo restante: <span id="timer">10</span> s</div>
+    </div>
+
+    <div id="scoreBoard" class="hidden"></div>
+    <button id="restartBtn" class="hidden" onclick="restartTrivia()">Reiniciar Trivia</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "¿Capital de Francia?",
+        options: ["Roma", "Madrid", "París"],
+        answer: 2
+      },
+      {
+        q: "¿Lenguaje de estilo para páginas web?",
+        options: ["HTML", "CSS", "SQL"],
+        answer: 1
+      },
+      {
+        q: "¿Cuánto es 2 + 2?",
+        options: ["3", "4", "5"],
+        answer: 1
+      },
+      {
+        q: "¿Sistema operativo de Microsoft?",
+        options: ["Windows", "Linux", "iOS"],
+        answer: 0
+      },
+      {
+        q: "¿Cuál es el planeta más grande del sistema solar?",
+        options: ["Saturno", "Júpiter", "Marte"],
+        answer: 1
+      },
+      {
+        q: "¿Qué lenguaje se utiliza para programar en la web?",
+        options: ["Python", "JavaScript", "C++"],
+        answer: 1
+      },
+      {
+        q: "¿Quién pintó la Mona Lisa?",
+        options: ["Vincent Van Gogh", "Pablo Picasso", "Leonardo da Vinci"],
+        answer: 2
+      },
+      {
+        q: "¿Cuál es la capital de Japón?",
+        options: ["Seúl", "Tokio", "Pekín"],
+        answer: 1
+      },
+      {
+        q: "¿Qué instrumento musical tiene teclas blancas y negras?",
+        options: ["Guitarra", "Piano", "Batería"],
+        answer: 1
+      },
+      {
+        q: "¿Cuál es la fórmula química del agua?",
+        options: ["H2O", "CO2", "NaCl"],
+        answer: 0
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let timerValue = 10;
+    let timerInterval;
+
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedback = document.getElementById('feedback');
+    const timerDisplay = document.getElementById('timer');
+    const scoreBoard = document.getElementById('scoreBoard');
+    const restartBtn = document.getElementById('restartBtn');
+    const quizBox = document.getElementById('quizBox');
+
+    function startTimer() {
+      timerValue = 10;
+      timerDisplay.textContent = timerValue;
+      timerInterval = setInterval(() => {
+        timerValue--;
+        timerDisplay.textContent = timerValue;
+        if (timerValue === 0) {
+          clearInterval(timerInterval);
+          feedback.textContent = "Se acabó el tiempo!";
+          disableOptions();
+          setTimeout(nextQuestion, 1500);
+        }
+      }, 1000);
+    }
+
+    function loadQuestion() {
+      feedback.textContent = "";
+      const q = questions[currentIndex];
+      questionText.textContent = q.q;
+      optionsContainer.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.textContent = opt;
+        div.className = 'option';
+        div.onclick = () => selectAnswer(i);
+        optionsContainer.appendChild(div);
+      });
+      startTimer();
+    }
+
+    function disableOptions() {
+      Array.from(optionsContainer.children).forEach(child => {
+        child.onclick = null;
+      });
+    }
+
+    function selectAnswer(i) {
+      clearInterval(timerInterval);
+      const correctIndex = questions[currentIndex].answer;
+      disableOptions();
+
+      if (i === correctIndex) {
+        score++;
+        optionsContainer.children[i].classList.add('correct');
+        feedback.textContent = "¡Correcto!";
+      } else {
+        optionsContainer.children[i].classList.add('incorrect');
+        optionsContainer.children[correctIndex].classList.add('correct');
+        feedback.textContent = "Incorrecto";
+      }
+
+      setTimeout(nextQuestion, 1500);
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex >= questions.length) {
+        finishTrivia();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function finishTrivia() {
+      quizBox.style.display = 'none';
+      scoreBoard.classList.remove('hidden');
+      restartBtn.classList.remove('hidden');
+
+      localStorage.setItem('lastTriviaScore', score);
+
+      const lastScore = localStorage.getItem('lastTriviaScore');
+      scoreBoard.innerHTML = `
+        <h2>¡Trivia terminada!</h2>
+        <p>Puntaje: ${score} / ${questions.length}</p>
+        <p>Último intento: ${lastScore} puntos</p>
+      `;
+    }
+
+    function restartTrivia() {
+      currentIndex = 0;
+      score = 0;
+      quizBox.style.display = 'block';
+      scoreBoard.classList.add('hidden');
+      restartBtn.classList.add('hidden');
+      loadQuestion();
+    }
+
+    // Inicio
+    loadQuestion();
+  </script>
+</body>
+</html>
